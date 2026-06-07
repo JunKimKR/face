@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Face Harmony - AI 얼굴 조화 및 분위기 분석기</title>
+    <!-- Tailwind CSS for modern styled components -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for beautiful iconography -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background-color: #0b0f19;
+            color: #f3f4f6;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+        /* Laser scanning keyframe animation */
+        @keyframes scan {
+            0% { top: 0%; opacity: 0.8; }
+            50% { top: 100%; opacity: 1; }
+            100% { top: 0%; opacity: 0.8; }
+        }
+        .scanner-line {
+            animation: scan 3s linear infinite;
+        }
+        /* Pulse for target marks */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+        .pulse-target {
+            animation: pulse-ring 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Header Navigation -->
+    <header class="border-b border-slate-800 bg-slate-900/85 backdrop-blur-md sticky top-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-gradient-to-tr from-violet-600 to-fuchsia-600 rounded-xl shadow-lg shadow-violet-500/20">
+                    <i class="fa-solid fa-face-smile text-white text-xl"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-400 to-indigo-400 text-lg sm:text-xl tracking-tight">AI FACE HARMONY</span>
+                    <span class="text-[10px] block text-slate-400 tracking-widest font-semibold uppercase">Advanced Aesthetic Engine</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full font-medium flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-ping"></span> Gemini AI Active
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Welcome Hero Banner -->
+        <section class="text-center max-w-3xl mx-auto mb-12">
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
+                인공지능이 해독하는 <br class="sm:hidden">
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-400 to-indigo-400">당신의 페이스 하모니</span>
+            </h1>
+            <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                정면 얼굴 사진 한 장으로 눈, 코, 입의 조화로운 개별 특징부터 전반적인 인상 및 분위기, 
+                스타일링 극대화를 위한 보완 솔루션까지 정밀 종합 리포트를 받아보세요.
+            </p>
+        </section>
+
+        <!-- Interactive Panel State Box -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- LEFT PANEL: Image Upload & Preview Options (5 Cols) -->
+            <div class="lg:col-span-5 bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-xl">
+                <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-camera-retro text-violet-400"></i> 이미지 준비하기
+                </h2>
+
+                <!-- Tabs: File Upload vs Camera -->
+                <div class="flex bg-slate-950 p-1.5 rounded-2xl mb-5 border border-slate-800/80">
+                    <button id="tab-file-btn" onclick="switchInputMode('file')" class="flex-1 py-2 text-xs sm:text-sm font-semibold rounded-xl text-white bg-slate-800 shadow-sm transition-all duration-300 flex items-center justify-center gap-2">
+                        <i class="fa-regular fa-image"></i> 사진 파일 업로드
+                    </button>
+                    <button id="tab-cam-btn" onclick="switchInputMode('camera')" class="flex-1 py-2 text-xs sm:text-sm font-semibold rounded-xl text-slate-400 hover:text-white transition-all duration-300 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-video"></i> 실시간 카메라 촬영
+                    </button>
+                </div>
+
+                <!-- FILE UPLOAD DRAG AREA -->
+                <div id="file-input-section" class="block">
+                    <div id="drop-zone" class="border-2 border-dashed border-slate-800 hover:border-violet-500/50 bg-slate-950/40 rounded-2xl p-8 text-center cursor-pointer transition-all duration-300 group">
+                        <input type="file" id="file-input" accept="image/*" class="hidden">
+                        <div class="mb-4 text-slate-500 group-hover:text-violet-400 transition-colors duration-300">
+                            <i class="fa-solid fa-cloud-arrow-up text-4xl sm:text-5xl animate-bounce"></i>
+                        </div>
+                        <h3 class="text-sm sm:text-base font-semibold text-slate-300 group-hover:text-white transition-colors duration-300">이곳에 얼굴 사진을 드래그하여 드롭하세요</h3>
+                        <p class="text-xs text-slate-500 mt-2">또는 클릭하여 기기에서 사진을 선택하세요</p>
+                        <p class="text-[11px] text-slate-600 mt-1">※ 이목구비가 가려지지 않은 정면 사진이 가장 정밀하게 분석됩니다.</p>
+                    </div>
+                </div>
+
+                <!-- CAMERA SHOOTING AREA -->
+                <div id="camera-input-section" class="hidden">
+                    <div class="relative bg-slate-950 rounded-2xl overflow-hidden aspect-[4/3] border border-slate-800">
+                        <video id="webcam-preview" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+                        <div id="camera-placeholder" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 text-slate-500 p-4 text-center">
+                            <i class="fa-solid fa-camera text-4xl mb-3"></i>
+                            <p class="text-sm font-semibold">카메라 접근을 수락하고 활성화 버튼을 누르세요</p>
+                            <button onclick="startWebcam()" class="mt-4 px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-xl text-xs font-semibold shadow-md transition-all">
+                                <i class="fa-solid fa-power-off mr-1.5"></i> 카메라 활성화
+                            </button>
+                        </div>
+                        <!-- Camera framing guideline overlay -->
+                        <div id="camera-guide" class="hidden absolute inset-0 pointer-events-none border-4 border-dashed border-violet-500/20 m-12 rounded-[100px] flex items-center justify-center">
+                            <span class="text-[10px] text-violet-400/60 bg-slate-950/80 px-2.5 py-1 rounded-full uppercase tracking-wider font-bold">얼굴 가이드에 맞춰주세요</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex gap-3">
+                        <button id="capture-btn" disabled onclick="capturePhoto()" class="flex-1 py-3 bg-violet-600 hover:bg-violet-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-bold rounded-xl text-xs sm:text-sm transition-all shadow-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-circle-dot"></i> 촬영하기
+                        </button>
+                        <button id="stop-cam-btn" disabled onclick="stopWebcam()" class="px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs sm:text-sm transition-all" title="카메라 끄기">
+                            <i class="fa-solid fa-video-slash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Image Preview Section with Scanner Effects -->
+                <div id="preview-container" class="hidden mt-6">
+                    <div class="border border-slate-800 p-2 bg-slate-950 rounded-2xl">
+                        <div class="relative overflow-hidden rounded-xl aspect-[3/4] bg-slate-900">
+                            <!-- Selected Target Image -->
+                            <img id="image-preview" src="#" alt="얼굴 이미지 프리뷰" class="w-full h-full object-cover">
+                            
+                            <!-- Scanner Animation Overlay -->
+                            <div id="scan-overlay" class="hidden absolute inset-0 bg-gradient-to-b from-transparent via-violet-500/20 to-transparent pointer-events-none">
+                                <div class="scanner-line absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-violet-400 to-transparent shadow-md shadow-violet-500/50"></div>
+                            </div>
+
+                            <!-- Futuristic scan corners/nodes -->
+                            <div id="hud-overlay" class="hidden absolute inset-0 pointer-events-none">
+                                <div class="absolute top-4 left-4 w-4 h-4 border-t-2 border-l-2 border-violet-400"></div>
+                                <div class="absolute top-4 right-4 w-4 h-4 border-t-2 border-r-2 border-violet-400"></div>
+                                <div class="absolute bottom-4 left-4 w-4 h-4 border-b-2 border-l-2 border-violet-400"></div>
+                                <div class="absolute bottom-4 right-4 w-4 h-4 border-b-2 border-r-2 border-violet-400"></div>
+                                
+                                <!-- Fake biometric markers over the eyes/nose/mouth area -->
+                                <div class="pulse-target absolute top-[35%] left-[35%] w-3 h-3 border border-violet-400/80 rounded-full flex items-center justify-center">
+                                    <div class="w-1 h-1 bg-violet-400 rounded-full"></div>
+                                </div>
+                                <div class="pulse-target absolute top-[35%] right-[35%] w-3 h-3 border border-violet-400/80 rounded-full flex items-center justify-center">
+                                    <div class="w-1 h-1 bg-violet-400 rounded-full"></div>
+                                </div>
+                                <div class="pulse-target absolute top-[52%] left-[49%] w-3 h-3 border border-fuchsia-400/80 rounded-full flex items-center justify-center">
+                                    <div class="w-1 h-1 bg-fuchsia-400 rounded-full"></div>
+                                </div>
+                                <div class="pulse-target absolute top-[68%] left-[49%] w-3.5 h-3.5 border border-indigo-400/80 rounded-full flex items-center justify-center">
+                                    <div class="w-1 h-1 bg-indigo-400 rounded-full"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trigger Analysis Button -->
+                    <div class="mt-4">
+                        <button id="analyze-btn" onclick="startAnalysis()" class="w-full py-4 bg-gradient-to-r from-violet-600 via-fuchsia-600 to-indigo-600 hover:from-violet-500 hover:via-fuchsia-500 hover:to-indigo-500 text-white font-extrabold rounded-2xl text-sm sm:text-base transition-all duration-300 shadow-xl shadow-fuchsia-600/10 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> AI 페이스 분석 시작하기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Analysis Process Loading Screen -->
+                <div id="loader-section" class="hidden mt-6 p-6 border border-slate-800 bg-slate-950 rounded-2xl text-center">
+                    <div class="inline-flex relative items-center justify-center mb-4">
+                        <div class="w-16 h-16 border-4 border-violet-500/20 border-t-violet-500 rounded-full animate-spin"></div>
+                        <i class="fa-solid fa-face-viewfinder absolute text-violet-400 text-xl animate-pulse"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-white mb-2">당신의 이목구비를 정밀 판독하고 있습니다</h3>
+                    <p id="loader-step" class="text-xs text-slate-400">얼굴 랜드마크 분석 중...</p>
+                    
+                    <!-- Simulating diagnostic logs -->
+                    <div class="mt-4 bg-slate-900/80 rounded-xl p-3 text-left border border-slate-800 max-h-24 overflow-y-auto">
+                        <div class="text-[10px] font-mono text-slate-500 flex flex-col gap-1" id="diagnostic-logs">
+                            <div>[INFO] AI 하모니 진단 시퀀스 시작...</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT PANEL: Detailed Report View (7 Cols) -->
+            <div class="lg:col-span-7">
+                
+                <!-- Initial Placeholder / No-Report Screen -->
+                <div id="empty-report-state" class="border border-slate-800/80 bg-slate-900/30 rounded-3xl p-12 text-center h-[500px] flex flex-col items-center justify-center backdrop-blur-md">
+                    <div class="w-20 h-20 bg-slate-800/50 rounded-2xl flex items-center justify-center mb-6 border border-slate-700/50">
+                        <i class="fa-solid fa-folder-open text-slate-500 text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-300 mb-2">분석된 리포트가 없습니다</h3>
+                    <p class="text-slate-500 text-sm max-w-sm">왼쪽 이미지 업로드 패널에서 본인의 정면 사진을 추가한 뒤, 'AI 페이스 분석 시작하기' 버튼을 누르면 정밀 진단서가 발행됩니다.</p>
+                </div>
+
+                <!-- Real-time Analyzed Report Result Screen -->
+                <div id="report-result-state" class="hidden space-y-6">
+                    
+                    <!-- SCORE HEADER & ATHMOSPHERE HIGHLIGHTS -->
+                    <div class="bg-gradient-to-b from-slate-900 to-slate-900/60 border border-slate-800 rounded-3xl p-6 sm:p-8 backdrop-blur-xl relative overflow-hidden">
+                        
+                        <!-- Premium Background Glow Elements -->
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-violet-600/10 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="absolute bottom-0 left-0 w-64 h-64 bg-fuchsia-600/5 rounded-full blur-3xl pointer-events-none"></div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                            
+                            <!-- Master Harmony Score Container -->
+                            <div class="md:col-span-5 flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-slate-800 pb-6 md:pb-0 md:pr-6">
+                                <span class="text-[10px] text-violet-400 font-bold uppercase tracking-widest mb-2 block">Harmony Score</span>
+                                
+                                <!-- Radial Score Ring -->
+                                <div class="relative w-36 h-36 flex items-center justify-center">
+                                    <svg class="w-full h-full transform -rotate-90">
+                                        <circle cx="72" cy="72" r="64" stroke="currentColor" class="text-slate-800" stroke-width="8" fill="transparent" />
+                                        <circle cx="72" cy="72" r="64" stroke="currentColor" class="text-violet-500 transition-all duration-1000 ease-out" stroke-width="10" stroke-dasharray="402" stroke-dashoffset="40" stroke-linecap="round" id="result-score-ring" fill="transparent" />
+                                    </svg>
+                                    <div class="absolute flex flex-col items-center justify-center">
+                                        <span id="result-score-num" class="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-300">0</span>
+                                        <span class="text-slate-500 text-[10px] font-semibold">/ 100 P</span>
+                                    </div>
+                                </div>
+                                
+                                <span class="text-xs text-slate-400 font-medium mt-3" id="score-text-evaluation">종합 조화도</span>
+                            </div>
+
+                            <!-- Mood keywords and overview -->
+                            <div class="md:col-span-7 flex flex-col justify-center">
+                                <span class="text-[10px] text-fuchsia-400 font-bold uppercase tracking-widest mb-1">Face Vibe</span>
+                                <h3 class="text-xl sm:text-2xl font-black text-white mb-3">전체적인 분위기 및 인상</h3>
+                                
+                                <!-- Keywords Container -->
+                                <div class="flex flex-wrap gap-2 mb-4" id="atmosphere-keywords">
+                                    <span class="px-2.5 py-1 bg-slate-800/80 border border-slate-700/50 text-slate-300 rounded-lg text-xs font-medium">#신뢰감을_주는</span>
+                                    <span class="px-2.5 py-1 bg-slate-800/80 border border-slate-700/50 text-slate-300 rounded-lg text-xs font-medium">#지적인_인상</span>
+                                    <span class="px-2.5 py-1 bg-slate-800/80 border border-slate-700/50 text-slate-300 rounded-lg text-xs font-medium">#온화한_매력</span>
+                                </div>
+
+                                <!-- Mood summary paragraph -->
+                                <p id="atmosphere-desc" class="text-slate-400 text-xs sm:text-sm leading-relaxed">
+                                    전체적으로 대칭성이 우수하고, 눈썹 라인이 선명하여 강한 신뢰감을 선사하는 조화로운 마스크입니다. 이목구비의 배치가 조화로워 부드러우면서도 부드러운 분위기를 풍기고 있습니다.
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- CELEBRITY LOOK-ALIKE SECTION -->
+                    <div class="bg-gradient-to-tr from-slate-900 to-slate-900/40 border border-slate-800/80 rounded-3xl p-6 backdrop-blur-xl relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-yellow-500/5 rounded-full blur-2xl pointer-events-none"></div>
+                        <h3 class="text-sm font-extrabold text-white uppercase tracking-wider mb-5 flex items-center gap-2">
+                            <i class="fa-solid fa-star text-yellow-400 animate-pulse"></i> 나와 닮은 유명인 분석 (Look-Alike)
+                        </h3>
+                        
+                        <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-5 flex flex-col md:flex-row items-center gap-6">
+                            <!-- Premium Celebrity Badge Emblem -->
+                            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-fuchsia-600 flex items-center justify-center text-white text-3xl shadow-lg shadow-fuchsia-500/10 shrink-0">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </div>
+                            <div class="flex-grow space-y-2 text-center md:text-left w-full">
+                                <div class="flex flex-col md:flex-row md:items-center gap-2 justify-center md:justify-start">
+                                    <span id="lookalike-name" class="text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-400 to-fuchsia-400">데이터 로딩 중...</span>
+                                    <span id="lookalike-similarity" class="px-2.5 py-0.5 bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 rounded-full text-xs font-bold self-center md:self-auto">싱크로율 0%</span>
+                                </div>
+                                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">이목구비 조화도 기준 대표 매칭 셀럽</p>
+                                <ul id="lookalike-reasons" class="text-slate-300 text-xs sm:text-sm space-y-1 list-none p-0 inline-block text-left">
+                                    <!-- Reasons are injected dynamically here -->
+                                </ul>
+                                <div class="mt-3 pt-3 border-t border-slate-800/80">
+                                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-1">💡 추천 워너비 스타일 롤모델 제언</span>
+                                    <p id="lookalike-tip" class="text-slate-400 text-xs sm:text-sm leading-relaxed"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DETAILED SUB-SCORES BREAKDOWN -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-xl">
+                        <h3 class="text-sm font-extrabold text-white uppercase tracking-wider mb-5 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-bar text-violet-400"></i> 하모니 지수 세부 평가
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <!-- Symmetry Score -->
+                            <div>
+                                <div class="flex justify-between items-center text-xs mb-1.5">
+                                    <span class="text-slate-400 font-semibold flex items-center gap-1.5">
+                                        <i class="fa-solid fa-columns text-violet-400 w-4"></i> 대칭성 (Symmetry)
+                                    </span>
+                                    <span id="subscore-symmetry-val" class="text-white font-bold">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
+                                    <div id="subscore-symmetry-bar" class="bg-gradient-to-r from-violet-500 to-indigo-500 h-full rounded-full transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Harmony Score -->
+                            <div>
+                                <div class="flex justify-between items-center text-xs mb-1.5">
+                                    <span class="text-slate-400 font-semibold flex items-center gap-1.5">
+                                        <i class="fa-solid fa-chart-pie text-fuchsia-400 w-4"></i> 이목구비 조화 (Harmony)
+                                    </span>
+                                    <span id="subscore-harmony-val" class="text-white font-bold">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
+                                    <div id="subscore-harmony-bar" class="bg-gradient-to-r from-fuchsia-500 to-pink-500 h-full rounded-full transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Expression Energy -->
+                            <div>
+                                <div class="flex justify-between items-center text-xs mb-1.5">
+                                    <span class="text-slate-400 font-semibold flex items-center gap-1.5">
+                                        <i class="fa-solid fa-bolt text-amber-400 w-4"></i> 표정 및 에너지 (Impression)
+                                    </span>
+                                    <span id="subscore-expression-val" class="text-white font-bold">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
+                                    <div id="subscore-expression-bar" class="bg-gradient-to-r from-amber-500 to-orange-500 h-full rounded-full transition-all duration-1000" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FACIAL ELEMENT ANALYSIS -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-xl">
+                        <h3 class="text-sm font-extrabold text-white uppercase tracking-wider mb-5 flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass-chart text-violet-400"></i> 부위별 하모니 세부 특징
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- EYES -->
+                            <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 hover:border-slate-700/50 transition-colors duration-300">
+                                <div class="flex items-center gap-2.5 mb-2.5">
+                                    <span class="w-7 h-7 bg-violet-500/10 border border-violet-500/20 text-violet-400 rounded-lg flex items-center justify-center text-xs"><i class="fa-regular fa-eye"></i></span>
+                                    <span class="text-sm font-bold text-white">눈 (Eyes)</span>
+                                </div>
+                                <p id="feature-eyes" class="text-slate-400 text-xs sm:text-sm leading-relaxed">준비된 눈 데이터 분석 대기 중...</p>
+                            </div>
+
+                            <!-- NOSE -->
+                            <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 hover:border-slate-700/50 transition-colors duration-300">
+                                <div class="flex items-center gap-2.5 mb-2.5">
+                                    <span class="w-7 h-7 bg-fuchsia-500/10 border border-fuchsia-500/20 text-fuchsia-400 rounded-lg flex items-center justify-center text-xs"><i class="fa-solid fa-nose-growth"></i></span>
+                                    <span class="text-sm font-bold text-white">코 (Nose)</span>
+                                </div>
+                                <p id="feature-nose" class="text-slate-400 text-xs sm:text-sm leading-relaxed">준비된 코 데이터 분석 대기 중...</p>
+                            </div>
+
+                            <!-- MOUTH -->
+                            <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 hover:border-slate-700/50 transition-colors duration-300">
+                                <div class="flex items-center gap-2.5 mb-2.5">
+                                    <span class="w-7 h-7 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 rounded-lg flex items-center justify-center text-xs"><i class="fa-regular fa-comment-dots"></i></span>
+                                    <span class="text-sm font-bold text-white">입 및 입술 (Mouth)</span>
+                                </div>
+                                <p id="feature-mouth" class="text-slate-400 text-xs sm:text-sm leading-relaxed">준비된 입술 데이터 분석 대기 중...</p>
+                            </div>
+
+                            <!-- FACE SHAPE -->
+                            <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 hover:border-slate-700/50 transition-colors duration-300">
+                                <div class="flex items-center gap-2.5 mb-2.5">
+                                    <span class="w-7 h-7 bg-teal-500/10 border border-teal-500/20 text-teal-400 rounded-lg flex items-center justify-center text-xs"><i class="fa-solid fa-circle-user"></i></span>
+                                    <span class="text-sm font-bold text-white">얼굴형 및 윤곽 (Face Shape)</span>
+                                </div>
+                                <p id="feature-face-shape" class="text-slate-400 text-xs sm:text-sm leading-relaxed">준비된 윤곽 데이터 분석 대기 중...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IMPROVEMENT & STYLE RECOMMENDATIONS -->
+                    <div class="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-xl">
+                        <h3 class="text-sm font-extrabold text-white uppercase tracking-wider mb-5 flex items-center gap-2">
+                            <i class="fa-solid fa-sparkles text-amber-400"></i> 분위기 업그레이드 맞춤 가이드
+                        </h3>
+                        
+                        <div class="space-y-3" id="improvements-container">
+                            <!-- Suggestions will be injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button onclick="copyAnalysisResult()" class="flex-1 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-2xl text-xs sm:text-sm transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-copy"></i> 진단 결과 텍스트 복사하기
+                        </button>
+                        <button onclick="resetAnalysis()" class="flex-1 py-3.5 bg-slate-950 hover:bg-slate-900 text-slate-400 font-semibold border border-slate-800 rounded-2xl text-xs sm:text-sm transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i> 다른 사진 분석하기
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="border-t border-slate-900 bg-slate-950 py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="text-center md:text-left">
+                <p class="text-xs text-slate-500">© 2026 AI Face Harmony Engine. Built with Gemini 3.1 Flash Preview.</p>
+                <p class="text-[10px] text-slate-600 mt-1">본 프로그램은 가볍게 분위기를 코칭하는 목적의 진단 도구이며, 절대적인 미학의 기준이 아닙니다.</p>
+            </div>
+            <div class="flex space-x-6 text-slate-500 text-sm">
+                <span class="hover:text-slate-300 transition-colors cursor-pointer"><i class="fa-solid fa-shield-halved mr-1.5"></i>개인 정보 보호 정책</span>
+                <span class="hover:text-slate-300 transition-colors cursor-pointer"><i class="fa-solid fa-book-open mr-1.5"></i>분석 가이드라인</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC SECTION -->
+    <script>
+        // Global State variables
+        let selectedBase64Image = null;
+        let selectedMimeType = null;
+        let webStream = null;
+        let activeTab = 'file'; // 'file' or 'camera'
+
+        // DOM elements cache
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileInputSection = document.getElementById('file-input-section');
+        const cameraInputSection = document.getElementById('camera-input-section');
+        const tabFileBtn = document.getElementById('tab-file-btn');
+        const tabCamBtn = document.getElementById('tab-cam-btn');
+        const webcamPreview = document.getElementById('webcam-preview');
+        const cameraPlaceholder = document.getElementById('camera-placeholder');
+        const cameraGuide = document.getElementById('camera-guide');
+        const captureBtn = document.getElementById('capture-btn');
+        const stopCamBtn = document.getElementById('stop-cam-btn');
+        const previewContainer = document.getElementById('preview-container');
+        const imagePreview = document.getElementById('image-preview');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const scanOverlay = document.getElementById('scan-overlay');
+        const hudOverlay = document.getElementById('hud-overlay');
+        const loaderSection = document.getElementById('loader-section');
+        const emptyReportState = document.getElementById('empty-report-state');
+        const reportResultState = document.getElementById('report-result-state');
+        const diagnosticLogs = document.getElementById('diagnostic-logs');
+        const loaderStep = document.getElementById('loader-step');
+
+        // Global variable for raw API output text storage for copy function
+        let rawReportDataForCopy = "";
+
+        // Drag and drop event listeners setup
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('border-violet-500', 'bg-violet-500/5');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('border-violet-500', 'bg-violet-500/5');
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length > 0) {
+                handleImageFile(files[0]);
+            }
+        });
+
+        dropZone.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleImageFile(e.target.files[0]);
+            }
+        });
+
+        // Convert loaded files into readable preview and base64 strings
+        function handleImageFile(file) {
+            if (!file.type.startsWith('image/')) {
+                addLog('CRITICAL', '오류: 이미지 파일만 등록할 수 있습니다.');
+                return;
+            }
+
+            selectedMimeType = file.type;
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                selectedBase64Image = e.target.result.split(',')[1];
+                imagePreview.src = e.target.result;
+                
+                // Show Preview Section
+                previewContainer.classList.remove('hidden');
+                scanOverlay.classList.remove('hidden');
+                hudOverlay.classList.remove('hidden');
+                
+                // Scroll to preview smoothly
+                previewContainer.scrollIntoView({ behavior: 'smooth' });
+                addLog('SUCCESS', `이미지 로드 완료: ${file.name} (${Math.round(file.size / 1024)} KB)`);
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        // Tab routing between Upload and WebCam live capture
+        function switchInputMode(mode) {
+            if (activeTab === mode) return;
+            activeTab = mode;
+
+            if (mode === 'file') {
+                // UI styles adjustment
+                tabFileBtn.className = "flex-1 py-2 text-xs sm:text-sm font-semibold rounded-xl text-white bg-slate-800 shadow-sm transition-all duration-300 flex items-center justify-center gap-2";
+                tabCamBtn.className = "flex-1 py-2 text-xs sm:text-sm font-semibold rounded-xl text-slate-400 hover:text-white transition-all duration-300 flex items-center justify-center gap-2";
+                
+                // Show/Hide sections
+                fileInputSection.classList.remove('hidden');
+                cameraInputSection.classList.add('hidden');
+                stopWebcam();
+            } else {
+                // UI styles adjustment
+                tabCamBtn.className = "flex-1 py-2 text-xs sm:text-sm font-semibold rounded-xl text-white bg-slate-800 shadow-sm transition-all duration-300 flex items-center justify-center gap-2";
+                tabFileBtn.className = "flex-1 py-2 text-xs sm:text-sm font-semibold rounded-xl text-slate-400 hover:text-white transition-all duration-300 flex items-center justify-center gap-2";
+                
+                // Show/Hide sections
+                fileInputSection.classList.add('hidden');
+                cameraInputSection.classList.remove('hidden');
+            }
+        }
+
+        // Camera permissions request & streaming
+        async function startWebcam() {
+            cameraPlaceholder.classList.add('hidden');
+            cameraGuide.classList.remove('hidden');
+            captureBtn.disabled = true;
+            stopCamBtn.disabled = true;
+
+            try {
+                webStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: 'user'
+                    },
+                    audio: false
+                });
+                webcamPreview.srcObject = webStream;
+                captureBtn.disabled = false;
+                stopCamBtn.disabled = false;
+                addLog('INFO', '카메라 디바이스 감지 성공. 실시간 입력을 시작합니다.');
+            } catch (err) {
+                console.error("Camera error:", err);
+                cameraPlaceholder.classList.remove('hidden');
+                cameraGuide.classList.add('hidden');
+                addLog('CRITICAL', '카메라 권한 거부 또는 하드웨어 탐색 불가.');
+            }
+        }
+
+        // Disable webcam streaming
+        function stopWebcam() {
+            if (webStream) {
+                const tracks = webStream.getTracks();
+                tracks.forEach(track => track.stop());
+                webStream = null;
+            }
+            webcamPreview.srcObject = null;
+            cameraPlaceholder.classList.remove('hidden');
+            cameraGuide.classList.add('hidden');
+            captureBtn.disabled = true;
+            stopCamBtn.disabled = true;
+            addLog('INFO', '카메라 세션을 안전하게 중단했습니다.');
+        }
+
+        // Capture photo from live video canvas
+        function capturePhoto() {
+            if (!webStream) return;
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = webcamPreview.videoWidth;
+            canvas.height = webcamPreview.videoHeight;
+            
+            const ctx = canvas.getContext('2d');
+            // Mirror image horizontally to mimic mirror
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(webcamPreview, 0, 0, canvas.width, canvas.height);
+            
+            // Output captured image Base64 format
+            const dataUrl = canvas.toDataURL('image/png');
+            selectedBase64Image = dataUrl.split(',')[1];
+            selectedMimeType = 'image/png';
+            
+            imagePreview.src = dataUrl;
+            previewContainer.classList.remove('hidden');
+            scanOverlay.classList.remove('hidden');
+            hudOverlay.classList.remove('hidden');
+            
+            previewContainer.scrollIntoView({ behavior: 'smooth' });
+            addLog('SUCCESS', '실시간 캡쳐 이미지가 분석 대기열에 등록되었습니다.');
+            
+            // Optional: Close webcam to preserve system resources
+            stopWebcam();
+        }
+
+        // Append diagnostic activities logs
+        function addLog(level, message) {
+            const time = new Date().toLocaleTimeString();
+            let color = "text-slate-500";
+            if (level === "SUCCESS") color = "text-emerald-400";
+            if (level === "CRITICAL") color = "text-rose-500";
+            if (level === "WARNING") color = "text-amber-400";
+
+            diagnosticLogs.innerHTML += `<div class="${color}">[${time}] [${level}] ${message}</div>`;
+            diagnosticLogs.scrollTop = diagnosticLogs.scrollHeight;
+        }
+
+        // Animate simulated scanner logs sequentially during API calls
+        async function runProgressSteps() {
+            const steps = [
+                { text: "AI 가속 코어 연결 수립 완료...", log: "Establishing model handshake." },
+                { text: "얼굴형 분석용 랜드마크 3D 정합 중...", log: "Projecting 68 3D landmark nodes." },
+                { text: "눈/코/입 기하학적 황금 배율 산정 중...", log: "Calculating aesthetic proportion index." },
+                { text: "닮은 유명인 데이터베이스 비교 분석 중...", log: "Comparing features with elite celebrity facial databases." },
+                { text: "보완 가이드라인 처방전 집필 중...", log: "Assembling custom styling blueprint." }
+            ];
+
+            for (const step of steps) {
+                loaderStep.textContent = step.text;
+                addLog('INFO', step.log);
+                await new Promise(r => setTimeout(r, 1200));
+            }
+        }
+
+        // API analysis trigger
+        async function startAnalysis() {
+            if (!selectedBase64Image) {
+                addLog('CRITICAL', '오류: 분석 대상 이미지가 누락되었습니다.');
+                return;
+            }
+
+            // Lock layouts in uploading states
+            previewContainer.classList.add('hidden');
+            loaderSection.classList.remove('hidden');
+            emptyReportState.classList.add('hidden');
+            reportResultState.classList.add('hidden');
+
+            diagnosticLogs.innerHTML = "<div>[INFO] AI 하모니 진단 시퀀스 시작...</div>";
+            addLog('INFO', '전송 데이터 인코딩 및 페이로드 빌드 완료.');
+
+            // Start async pseudo-tracker
+            const progressPromise = runProgressSteps();
+
+            // Construct exact schema requested by User
+            const userPrompt = "너는 세계적인 종합 미학자이자 뷰티 스타일리스트 전문가야. 입력된 이 얼굴 이미지를 깊이 있게 분석하여, 과학적인 황금 비율 및 현대적 미적 대칭성을 바탕으로 상세히 진단해줘. 추가로 가장 닮은 국내외 연예인 혹은 유명인을 찾아 싱크로율을 제시하고 분석 사유를 설명해줘. 모든 결과와 텍스트는 명확하고 부드러운 한국어 어조로 대답해줘.";
+            
+            const systemPrompt = "얼굴 요소를 객관적이면서도 정성적으로 분석하고 우수하고 아름다운 분위기를 유도하기 위한 구체적인 코칭 및 닮은 셀럽 매칭 리포트를 제공하라.";
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: userPrompt },
+                        {
+                            inlineData: {
+                                mimeType: selectedMimeType,
+                                data: selectedBase64Image
+                            }
+                        }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            overallScore: { type: "INTEGER", description: "얼굴 조화도 총합 점수 (100점 만점 기준)" },
+                            scoreBreakdown: {
+                                type: "OBJECT",
+                                properties: {
+                                    symmetry: { type: "INTEGER", description: "얼굴의 기하학적 좌우 대칭성 점수 (1-100)" },
+                                    harmony: { type: "INTEGER", description: "이목구비 간의 유기적 조화 및 비율 점수 (1-100)" },
+                                    expression: { type: "INTEGER", description: "표정의 자연스러움 및 분위기 친밀 점수 (1-100)" }
+                                },
+                                required: ["symmetry", "harmony", "expression"]
+                            },
+                            celebrityLookAlike: {
+                                type: "OBJECT",
+                                properties: {
+                                    name: { type: "STRING", description: "가장 분위기나 이목구비가 닮은 국내외 유명 배우, 가수 또는 셀럽 이름" },
+                                    similarity: { type: "INTEGER", description: "유명인과의 외적 싱크로율 수치 (1-100 사이)" },
+                                    reasons: { type: "ARRAY", items: { type: "STRING" }, description: "어떠한 얼굴 부위나 분위기가 닮았는지 상세 서술한 특징 포인트 2~3개" },
+                                    styleTip: { type: "STRING", description: "이 연예인을 참고하여 따라하면 잘 어울릴 대표적 메이크업, 헤어스타일 혹은 패션 매치 기법 팁" }
+                                },
+                                required: ["name", "similarity", "reasons", "styleTip"]
+                            },
+                            atmosphere: {
+                                type: "OBJECT",
+                                properties: {
+                                    keywords: { type: "ARRAY", items: { type: "STRING" }, description: "얼굴에서 뿜어져 나오는 전반적인 분위기를 대변하는 해시태그형 키워드 3~4개" },
+                                    description: { type: "STRING", description: "얼굴에서 풍기는 첫인상과 전반적인 아름다운 매력에 대한 종합적 정성 분석 서술글" }
+                                },
+                                required: ["keywords", "description"]
+                            },
+                            features: {
+                                type: "OBJECT",
+                                properties: {
+                                    eyes: { type: "STRING", description: "눈의 가로길이, 쌍꺼풀 유무, 눈꼬리의 균형 등 세밀한 특징 분석 서술" },
+                                    nose: { type: "STRING", description: "콧대 라인의 곧음, 콧망울의 두께, 전반적인 높낮이와 균형 분석 서술" },
+                                    mouth: { type: "STRING", description: "입꼬리의 대칭, 미소 라인, 입술 두께와 균형 분석 서술" },
+                                    faceShape: { type: "STRING", description: "얼굴의 골격선, 턱선, 윤곽의 매끄러움 및 이상적인 얼굴형 대비 특징 분석 서술" }
+                                },
+                                required: ["eyes", "nose", "mouth", "faceShape"]
+                            },
+                            improvements: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        category: { type: "STRING", description: "개선 제안 카테고리 (예: 헤어스타일 처방, 눈썹 디자인 가이드, 메이크업 보완, 액세서리/안경 추천 등)" },
+                                        suggestion: { type: "STRING", description: "스타일을 한 단계 더 정밀하고 빛나게 연출하기 위한 아주 구체적이고 실천적인 제안 내용" }
+                                    },
+                                    required: ["category", "suggestion"]
+                                },
+                                description: "이미지를 바탕으로 이목구비와 얼굴형의 장점을 극대화하고 단점을 영리하게 보완할 수 있는 3~4가지 스타일리시한 솔루션 가이드"
+                            }
+                        },
+                        required: ["overallScore", "scoreBreakdown", "celebrityLookAlike", "atmosphere", "features", "improvements"]
+                    }
+                },
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            const apiKey = ""; // Left empty for automatic Canvas runtime population
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                // Request backoff implementation configuration
+                let delay = 1000;
+                let response = null;
+                
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    try {
+                        response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (response.ok) break;
+                    } catch (e) {
+                        if (attempt === 2) throw e;
+                    }
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                }
+
+                if (!response.ok) {
+                    throw new Error(`서버 응답 오류 (코드: ${response.status})`);
+                }
+
+                const result = await response.json();
+                
+                // Allow pseudoprogression to terminate cleanly before processing results
+                await progressPromise;
+
+                const candidateText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!candidateText) {
+                    throw new Error("올바른 응답 데이터를 획득하지 못했습니다.");
+                }
+
+                // Complete diagnosis log
+                addLog('SUCCESS', '인텔리전스 엔진으로부터 리포트 수령 완료.');
+                
+                const parsedResult = JSON.parse(candidateText);
+                rawReportDataForCopy = parsedResult; // Storage for text-only copy formatting
+                
+                renderAnalysisResults(parsedResult);
+
+            } catch (err) {
+                console.error("Analysis Failed:", err);
+                addLog('CRITICAL', `진단 실패: ${err.message}`);
+                
+                loaderSection.classList.add('hidden');
+                previewContainer.classList.remove('hidden');
+                
+                // Fallback custom alert modal inside DOM avoiding prompt alerts
+                showToastNotification("얼굴을 판독하는 과정 중 일시적인 지연이 발생했습니다. 다시 한번 시도해주세요.");
+            }
+        }
+
+        // Render detailed model results in custom interactive sections
+        function renderAnalysisResults(data) {
+            // Un-hide Results layout, disable loaders
+            loaderSection.classList.add('hidden');
+            reportResultState.classList.remove('hidden');
+
+            // 1. Render Master score and Radial gauge offset calculation
+            const scoreNumElement = document.getElementById('result-score-num');
+            const scoreRing = document.getElementById('result-score-ring');
+            const evaluationText = document.getElementById('score-text-evaluation');
+            
+            const finalScore = data.overallScore || 0;
+            animateNumber(scoreNumElement, finalScore);
+            
+            // Circumference of target circular gauge: 2 * Math.PI * 64 = 402
+            const strokeDashOffset = 402 - (402 * finalScore) / 100;
+            scoreRing.style.strokeDashoffset = strokeDashOffset;
+
+            // Set customized rating string
+            if (finalScore >= 90) {
+                evaluationText.className = "text-xs text-indigo-400 font-extrabold mt-3";
+                evaluationText.textContent = "최상의 비율과 완벽한 하모니";
+            } else if (finalScore >= 80) {
+                evaluationText.className = "text-xs text-violet-400 font-semibold mt-3";
+                evaluationText.textContent = "매력적인 조화와 균형 잡힌 인상";
+            } else {
+                evaluationText.className = "text-xs text-fuchsia-400 font-semibold mt-3";
+                evaluationText.textContent = "자연스럽고 개성 있는 마스크";
+            }
+
+            // 1.5. Render Celebrity Look-Alike Data
+            const celeb = data.celebrityLookAlike;
+            if (celeb) {
+                document.getElementById('lookalike-name').textContent = celeb.name || "매칭 실패";
+                document.getElementById('lookalike-similarity').textContent = `싱크로율 ${celeb.similarity || 0}%`;
+                
+                const reasonsContainer = document.getElementById('lookalike-reasons');
+                reasonsContainer.innerHTML = '';
+                
+                const reasons = celeb.reasons || [];
+                reasons.forEach(reason => {
+                    const li = document.createElement('li');
+                    li.className = "text-slate-300 text-xs sm:text-sm flex items-start gap-2 mb-1";
+                    li.innerHTML = `<i class="fa-solid fa-circle-check text-violet-400 mt-1 text-[10px]"></i> <span>${reason}</span>`;
+                    reasonsContainer.appendChild(li);
+                });
+
+                document.getElementById('lookalike-tip').textContent = celeb.styleTip || "추천 스타일 가이드가 완성되지 않았습니다.";
+            }
+
+            // 2. Render Atmosphere Keywords & Summary text
+            const keywordContainer = document.getElementById('atmosphere-keywords');
+            keywordContainer.innerHTML = '';
+            
+            const keywords = data.atmosphere?.keywords || [];
+            keywords.forEach(kw => {
+                const badge = document.createElement('span');
+                badge.className = "px-2.5 py-1 bg-violet-500/10 border border-violet-500/20 text-violet-400 rounded-lg text-xs font-semibold";
+                badge.textContent = kw.startsWith('#') ? kw : `#${kw}`;
+                keywordContainer.appendChild(badge);
+            });
+
+            document.getElementById('atmosphere-desc').textContent = data.atmosphere?.description || "분위기 해석 결과 없음";
+
+            // 3. Render detailed bar gauges
+            const symVal = data.scoreBreakdown?.symmetry || 0;
+            const harVal = data.scoreBreakdown?.harmony || 0;
+            const expVal = data.scoreBreakdown?.expression || 0;
+
+            document.getElementById('subscore-symmetry-val').textContent = `${symVal}%`;
+            document.getElementById('subscore-symmetry-bar').style.width = `${symVal}%`;
+
+            document.getElementById('subscore-harmony-val').textContent = `${harVal}%`;
+            document.getElementById('subscore-harmony-bar').style.width = `${harVal}%`;
+
+            document.getElementById('subscore-expression-val').textContent = `${expVal}%`;
+            document.getElementById('subscore-expression-bar').style.width = `${expVal}%`;
+
+            // 4. Inset feature summaries
+            document.getElementById('feature-eyes').textContent = data.features?.eyes || "분석 대기 중";
+            document.getElementById('feature-nose').textContent = data.features?.nose || "분석 대기 중";
+            document.getElementById('feature-mouth').textContent = data.features?.mouth || "분석 대기 중";
+            document.getElementById('feature-face-shape').textContent = data.features?.faceShape || "분석 대기 중";
+
+            // 5. Inset improvement/recommendation cards dynamically
+            const improvementsContainer = document.getElementById('improvements-container');
+            improvementsContainer.innerHTML = '';
+
+            const suggestions = data.improvements || [];
+            suggestions.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "flex gap-4 items-start p-4 bg-slate-950/50 border border-slate-800/80 rounded-2xl";
+                
+                // Setup distinctive icon presets based on category keywords
+                let iconClass = "fa-solid fa-wand-magic-sparkles text-amber-400";
+                let bgCircleColor = "bg-amber-400/10 border-amber-400/20";
+                
+                const cat = item.category || "";
+                if (cat.includes('헤어')) {
+                    iconClass = "fa-solid fa-scissors text-indigo-400";
+                    bgCircleColor = "bg-indigo-400/10 border-indigo-400/20";
+                } else if (cat.includes('메이크업') || cat.includes('피부') || cat.includes('눈썹')) {
+                    iconClass = "fa-solid fa-wand-magic text-fuchsia-400";
+                    bgCircleColor = "bg-fuchsia-400/10 border-fuchsia-400/20";
+                } else if (cat.includes('액세서리') || cat.includes('안경') || cat.includes('패션')) {
+                    iconClass = "fa-solid fa-glasses text-teal-400";
+                    bgCircleColor = "bg-teal-400/10 border-teal-400/20";
+                }
+
+                card.innerHTML = `
+                    <div class="w-10 h-10 rounded-xl flex-shrink-0 ${bgCircleColor} border flex items-center justify-center text-sm">
+                        <i class="${iconClass}"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold text-white block mb-1">${item.category}</span>
+                        <p class="text-slate-400 text-xs leading-relaxed">${item.suggestion}</p>
+                    </div>
+                `;
+                improvementsContainer.appendChild(card);
+            });
+
+            // Smooth viewport layout focusing on results screen
+            reportResultState.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Animated counting effects for visual numbers
+        function animateNumber(element, targetValue) {
+            let startValue = 0;
+            const duration = 1500; // ms
+            const frameTime = 16; // ~60fps
+            const totalFrames = duration / frameTime;
+            const increment = targetValue / totalFrames;
+
+            const timer = setInterval(() => {
+                startValue += increment;
+                if (startValue >= targetValue) {
+                    element.textContent = Math.round(targetValue);
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.round(startValue);
+                }
+            }, frameTime);
+        }
+
+        // Format report structures to clear readable text and copy to user clipboard
+        function copyAnalysisResult() {
+            if (!rawReportDataForCopy) {
+                showToastNotification("복사할 수 있는 리포트 데이터가 존재하지 않습니다.");
+                return;
+            }
+
+            const r = rawReportDataForCopy;
+            let formattedText = `[AI Face Harmony - 나의 얼굴 하모니 종합 진단 리포트]\n\n`;
+            formattedText += `■ 종합 조화도 점수: ${r.overallScore}점 / 100점\n`;
+            formattedText += `- 대칭성 균형 지표: ${r.scoreBreakdown?.symmetry}%\n`;
+            formattedText += `- 이목구비 조화 지표: ${r.scoreBreakdown?.harmony}%\n`;
+            formattedText += `- 표정 에너지 인상 지표: ${r.scoreBreakdown?.expression}%\n\n`;
+            
+            if (r.celebrityLookAlike) {
+                formattedText += `■ 닮은 유명인 (Look-Alike)\n`;
+                formattedText += `- 매칭 셀럽: ${r.celebrityLookAlike.name} (싱크로율 ${r.celebrityLookAlike.similarity}%)\n`;
+                formattedText += `- 매칭 이유:\n`;
+                r.celebrityLookAlike.reasons?.forEach(reason => {
+                    formattedText += `  * ${reason}\n`;
+                });
+                formattedText += `- 닮은꼴 헤어/메이크업 팁: ${r.celebrityLookAlike.styleTip}\n\n`;
+            }
+
+            formattedText += `■ 전반적인 분위기 및 이미지 키워드\n`;
+            formattedText += `${r.atmosphere?.keywords?.join(', ')}\n`;
+            formattedText += `${r.atmosphere?.description}\n\n`;
+
+            formattedText += `■ 이목구비별 특징\n`;
+            formattedText += `- 눈: ${r.features?.eyes}\n`;
+            formattedText += `- 코: ${r.features?.nose}\n`;
+            formattedText += `- 입술: ${r.features?.mouth}\n`;
+            formattedText += `- 윤곽/얼굴형: ${r.features?.faceShape}\n\n`;
+
+            formattedText += `■ 메이킹 스타일 보완 전략\n`;
+            r.improvements?.forEach((item, index) => {
+                formattedText += `${index + 1}. [${item.category}] ${item.suggestion}\n`;
+            });
+
+            // Fallback execCommand to accommodate system permissions
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = formattedText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+
+            showToastNotification("종합 리포트 텍스트가 클립보드에 무사히 복사되었습니다.");
+        }
+
+        // Reset analysis components and display initial layouts
+        function resetAnalysis() {
+            selectedBase64Image = null;
+            selectedMimeType = null;
+            rawReportDataForCopy = "";
+            
+            // Revert containers to default layout
+            previewContainer.classList.add('hidden');
+            loaderSection.classList.add('hidden');
+            reportResultState.classList.add('hidden');
+            emptyReportState.classList.remove('hidden');
+
+            fileInput.value = "";
+            stopWebcam();
+
+            // Scoll back smoothly
+            document.querySelector('header').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Custom notification/toast generator to avoid breaking standard browser states
+        function showToastNotification(message) {
+            const toast = document.createElement('div');
+            toast.className = "fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-slate-900 border border-violet-500/50 text-slate-100 text-xs sm:text-sm px-6 py-3.5 rounded-2xl shadow-2xl backdrop-blur-xl z-[100] flex items-center gap-2 animate-bounce";
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-violet-400"></i> ${message}`;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'transition-opacity', 'duration-500');
+                setTimeout(() => document.body.removeChild(toast), 500);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
