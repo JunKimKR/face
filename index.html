@@ -428,7 +428,7 @@
     <footer class="border-t border-slate-900 bg-slate-950 py-8 mt-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="text-center md:text-left">
-                <p class="text-xs text-slate-500">© 2026 AI Face Harmony Engine. Built with Gemini 3.1 Flash Preview.</p>
+                <p class="text-xs text-slate-500">© 2026 AI Face Harmony Engine. Built with Gemini 2.5 Flash Preview.</p>
                 <p class="text-[10px] text-slate-600 mt-1">본 프로그램은 가볍게 분위기를 코칭하는 목적의 진단 도구이며, 절대적인 미학의 기준이 아닙니다.</p>
             </div>
             <div class="flex space-x-6 text-slate-500 text-sm">
@@ -762,14 +762,15 @@
             };
 
             const apiKey = ""; // Left empty for automatic Canvas runtime population
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            // Corrected API endpoint to target valid gemini-2.5-flash-preview-09-2025 model in this environment
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
 
             try {
-                // Request backoff implementation configuration
-                let delay = 1000;
                 let response = null;
+                // Standard exponential backoff parameters: up to 5 retries with exact delays: 1s, 2s, 4s, 8s, 16s
+                const delays = [1000, 2000, 4000, 8000, 16000];
                 
-                for (let attempt = 0; attempt < 3; attempt++) {
+                for (let attempt = 0; attempt <= 5; attempt++) {
                     try {
                         response = await fetch(apiUrl, {
                             method: 'POST',
@@ -778,10 +779,11 @@
                         });
                         if (response.ok) break;
                     } catch (e) {
-                        if (attempt === 2) throw e;
+                        if (attempt === 5) throw e;
                     }
-                    await new Promise(r => setTimeout(r, delay));
-                    delay *= 2;
+                    if (attempt < 5) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                    }
                 }
 
                 if (!response.ok) {
@@ -1034,7 +1036,7 @@
         // Custom notification/toast generator to avoid breaking standard browser states
         function showToastNotification(message) {
             const toast = document.createElement('div');
-            toast.className = "fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-slate-900 border border-violet-500/50 text-slate-100 text-xs sm:text-sm px-6 py-3.5 rounded-2xl shadow-2xl backdrop-blur-xl z-[100] flex items-center gap-2 animate-bounce";
+            toast.className = "fixed bottom-5 left-1/2 transform -translate-x-1/2 bg-slate-900 border border-violet-500/50 text-slate-100 text-xs sm:text-sm px-6 py-3.5 rounded-2xl shadow-2xl backdrop-blur-xl z-[100] flex items-center gap-2";
             toast.innerHTML = `<i class="fa-solid fa-circle-check text-violet-400"></i> ${message}`;
             
             document.body.appendChild(toast);
